@@ -34,29 +34,13 @@ const CATS = [
 
 const TARGET_QUESTION_COUNT = 10;
 
-function expandBankTo40(baseList, modeLabel) {
-  const result = [];
-  const extraPrompts = [
-    { suffix: " (تحدي إضافي)", flip: 1 },
-    { suffix: " — لو خيروك مرة ثانية", flip: 2 },
-    { suffix: " — في أوقات الروقان", flip: 3 }
-  ];
-
-  for (let i = 0; i < 40; i++) {
-    const src = baseList[i % baseList.length];
-    const round = Math.floor(i / baseList.length);
-    const extra = round > 0 ? extraPrompts[(round - 1) % extraPrompts.length] : null;
-    const text = extra ? `${src.text}${extra.suffix}` : src.text;
-    const correctIndex = extra ? (src.correctIndex + extra.flip) % src.options.length : src.correctIndex;
-
-    result.push({
-      id: `${modeLabel}_${i + 1}`,
-      text,
-      options: src.options.map(o => ({ ...o })),
-      correctIndex
-    });
-  }
-  return result;
+function normalizeBank40(list, modeLabel) {
+  return list.slice(0, 40).map((q, idx) => ({
+    id: `${modeLabel}_${idx + 1}`,
+    text: q.text,
+    options: q.options.map(o => ({ ...o })),
+    correctIndex: typeof q.correctIndex === "number" ? q.correctIndex : 0
+  }));
 }
 
 const RAW_QUESTIONS_BY_MODE = {
@@ -158,6 +142,306 @@ const RAW_QUESTIONS_BY_MODE = {
         { label: "أبها والهواء العليل", mediaKey: "abha" },
         { label: "قعدة بيت هادئة", mediaKey: "home" },
         { label: "شاي في البراد", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو صحيت الساعة 3 الفجر وأنا جيعان، وش أدور في المطبخ؟",
+      options: [
+        { label: "أي شيء جاهز قدامي", mediaKey: "burger" },
+        { label: "بقايا غداء أو كبسة", mediaKey: "kabsa" },
+        { label: "أسوي شاي دافي", mediaKey: "tea" },
+        { label: "أرجع أنام وأطنش الجوع", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر جو سفر يعجبني بعيد عن الزحمة؟",
+      options: [
+        { label: "ضباب أبها وبرادها", mediaKey: "abha" },
+        { label: "أجلس في البيت أريح", mediaKey: "home" },
+        { label: "ألف على مطاعم المدينة", mediaKey: "burger" },
+        { label: "جلسة شاي في مكان هادئ", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو جاء ضيف فجأة وقت العصر، وش أول شيء أقدمه له؟",
+      options: [
+        { label: "قهوة وحلا", mediaKey: "coffee" },
+        { label: "شاي بالنعناع", mediaKey: "tea" },
+        { label: "عشاء خفيف من برا", mediaKey: "burger" },
+        { label: "غداء أو كبسة", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر شيء يخليني أأجل شغلي أو مشاويري؟",
+      options: [
+        { label: "النوم والكسل", mediaKey: "home" },
+        { label: "الاندماج في تيك توك", mediaKey: "home" },
+        { label: "طلعة قهوة مفاجئة", mediaKey: "coffee" },
+        { label: "الجوع والبحث عن أكل", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو خيروني بين يوم كامل في البيت أو يوم كامل في المولات، وش أختار؟",
+      options: [
+        { label: "البيت على جهازي أكيد", mediaKey: "home" },
+        { label: "المول بشرط أكل وعشاء", mediaKey: "burger" },
+        { label: "أطلع كوفي هادي بدل المول", mediaKey: "coffee" },
+        { label: "أسافر أبها أبرك", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر وجبة ترضيني بسرعة لما أكون مستعجل؟",
+      options: [
+        { label: "برجر أو وجبة سريعة", mediaKey: "burger" },
+        { label: "صحن كبسة", mediaKey: "kabsa" },
+        { label: "قهوة وسناك", mediaKey: "coffee" },
+        { label: "شاي وفطيرة", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو معي ميزانية مفتوحة لرحلة نهاية أسبوع، وين أروح؟",
+      options: [
+        { label: "أبها", mediaKey: "abha" },
+        { label: "أقضيها في البيت وأدلع نفسي", mediaKey: "home" },
+        { label: "أفخم مطاعم الأكل", mediaKey: "kabsa" },
+        { label: "كافيهات ومقاهي مميزة", mediaKey: "coffee" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر مشروب أفضله في الليل والسهر؟",
+      options: [
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "مشروب غازي أو عصير", mediaKey: "burger" },
+        { label: "ماء وخلاص", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "إذا كنت مشغول جداً وما معي وقت أطبخ، وش الحل؟",
+      options: [
+        { label: "أطلب من أقرب مطعم", mediaKey: "burger" },
+        { label: "آكل أي شيء سريع قدامي", mediaKey: "kabsa" },
+        { label: "أكتفي بقهوة مؤقتاً", mediaKey: "coffee" },
+        { label: "أأجل الأكل وأكمل شغلي", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر شيء يجمع بين الراحة والروقان بالنسبة لي؟",
+      options: [
+        { label: "البيت مع كوب قهوة", mediaKey: "coffee" },
+        { label: "جو أبها البارد", mediaKey: "abha" },
+        { label: "نومة طويلة بدون منبه", mediaKey: "home" },
+        { label: "براد شاي في الهدوء", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو سألتني وش مشتهي الآن وأنا جوعان مرة، وش أقول؟",
+      options: [
+        { label: "أي شيء متوفر قدامي", mediaKey: "burger" },
+        { label: "كبسة دسمة", mediaKey: "kabsa" },
+        { label: "برجر وبطاطس", mediaKey: "burger" },
+        { label: "شاي وأي شيء خفيف", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر شيء يعكر مزاجي بسرعة؟",
+      options: [
+        { label: "التعدي على الكرامة أو الأهل", mediaKey: "home" },
+        { label: "الزحمة والإزعاج", mediaKey: "abha" },
+        { label: "الصداع وقلة القهوة", mediaKey: "coffee" },
+        { label: "الجوع وأنا مشغول", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو عندي ساعة فاضية قبل النوم، وش أسوي؟",
+      options: [
+        { label: "أتصفح تيك توك على السرير", mediaKey: "home" },
+        { label: "أشرب شاي أو قهوة", mediaKey: "tea" },
+        { label: "أرتب خطط اليوم التالي", mediaKey: "coffee" },
+        { label: "أنام على طول", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أفضل مكان أستمتع فيه بالقهوة؟",
+      options: [
+        { label: "في البيت بهدوء", mediaKey: "home" },
+        { label: "في كوفي رايق", mediaKey: "coffee" },
+        { label: "في سفر أو أجواء أبها", mediaKey: "abha" },
+        { label: "مع الأصحاب", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو خيروني في غداء يوم الجمعة، وش أختار؟",
+      options: [
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "قهوة وحلا بعد الغداء", mediaKey: "coffee" },
+        { label: "شاي وخفايف", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر شيء أتمناه في إجازة قصيرة؟",
+      options: [
+        { label: "روحة أبها", mediaKey: "abha" },
+        { label: "نوم وراحة في البيت", mediaKey: "home" },
+        { label: "طلعات أكل ومطاعم", mediaKey: "burger" },
+        { label: "روقان وقهوة", mediaKey: "coffee" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو كنت متوتر من ضغط المهام، وش يساعدني أهدأ؟",
+      options: [
+        { label: "أخذ بريك ونوم أو راحة", mediaKey: "home" },
+        { label: "كوب قهوة", mediaKey: "coffee" },
+        { label: "طلعة تغير جو", mediaKey: "abha" },
+        { label: "أطلب أكل أحبه", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر شيء يميز روتيني اليومي؟",
+      options: [
+        { label: "القهوة والجوال", mediaKey: "coffee" },
+        { label: "قعدة البيت الطويلة", mediaKey: "home" },
+        { label: "الأكل حسب المزاج", mediaKey: "burger" },
+        { label: "الشاي وقت العصر", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو رجعت من مشوار متأخر وتعبان، وش أول شيء أسويه؟",
+      options: [
+        { label: "أرتاح وأنام في البيت", mediaKey: "home" },
+        { label: "أطلب عشاء سريع", mediaKey: "burger" },
+        { label: "أسوي قهوة أو شاي", mediaKey: "coffee" },
+        { label: "أقعد على الجوال شوي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر شيء يخليني أتحمس لطلعة مفاجئة؟",
+      options: [
+        { label: "إذا كانت لأبها أو جو حلو", mediaKey: "abha" },
+        { label: "إذا فيها أكل ومطعم", mediaKey: "burger" },
+        { label: "إذا فيها قهوة وسوالف", mediaKey: "coffee" },
+        { label: "إذا كانت خفيفة وما تطول", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو صرت مسؤول عن اختيار العشاء للشلة، وش أختار؟",
+      options: [
+        { label: "برجر أو خيارات متنوعة", mediaKey: "burger" },
+        { label: "كبسة تكفي وتشبع", mediaKey: "kabsa" },
+        { label: "نبدأ بقهوة ثم عشاء", mediaKey: "coffee" },
+        { label: "شاي وفطاير وخفايف", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر شيء ما أتنازل عنه في يومي؟",
+      options: [
+        { label: "كرامتي وراحتي", mediaKey: "home" },
+        { label: "القهوة", mediaKey: "coffee" },
+        { label: "وقت الجوال والراحة", mediaKey: "tea" },
+        { label: "وجبة تشبعني", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو الجو برا مطر وبراد، وش أفضل سيناريو عندي؟",
+      options: [
+        { label: "أكون في أبها أو مكان بارد", mediaKey: "abha" },
+        { label: "أقعد في البيت مع قهوة", mediaKey: "coffee" },
+        { label: "أشرب شاي دافي", mediaKey: "tea" },
+        { label: "أنام تحت البطانية", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر شيء يخليني أفتح تيك توك بدون ما أحس؟",
+      options: [
+        { label: "الطفش أو وقت الفراغ", mediaKey: "home" },
+        { label: "بعد ما أخلص شغلي", mediaKey: "coffee" },
+        { label: "قبل النوم", mediaKey: "tea" },
+        { label: "وأنا جالس في البيت", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو خويك قال لك نطلع مكان هادي، وش تتوقع أختار؟",
+      options: [
+        { label: "البيت أو مكان بعيد عن الزحمة", mediaKey: "home" },
+        { label: "كوفي هادي", mediaKey: "coffee" },
+        { label: "أجواء أبها الهادئة", mediaKey: "abha" },
+        { label: "جلسة شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر وجبة أستمتع فيها لما أكون معزوم؟",
+      options: [
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "قهوة وحلا", mediaKey: "coffee" },
+        { label: "شاي ومقبلات", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو قررت أخذ بريك من كل شيء، وين أكون؟",
+      options: [
+        { label: "في البيت", mediaKey: "home" },
+        { label: "في أبها", mediaKey: "abha" },
+        { label: "على كوب قهوة لحالي", mediaKey: "coffee" },
+        { label: "في طلعة هادية", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر مشروب يصحصحني في بداية اليوم؟",
+      options: [
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "عصير أو مشروب بارد", mediaKey: "burger" },
+        { label: "ولا شيء قبل النوم الكافي", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو معي 50 ريال ومشتهي أروق نفسي، وش أسوي؟",
+      options: [
+        { label: "قهوة وحلا أو أكل خفيف", mediaKey: "coffee" },
+        { label: "وجبة برجر", mediaKey: "burger" },
+        { label: "أوفرها وأقعد في البيت", mediaKey: "home" },
+        { label: "شاي وأغراض خفيفة", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر شيء يختصر شخصيتي في جلسة سريعة؟",
+      options: [
+        { label: "قهوة وروقان وبيت", mediaKey: "coffee" },
+        { label: "صراحة وخطوط حمراء واضحة", mediaKey: "home" },
+        { label: "حب السفر لأبها", mediaKey: "abha" },
+        { label: "أكل حسب الجوع والمزاج", mediaKey: "burger" }
       ],
       correctIndex: 0
     }
@@ -263,6 +547,306 @@ const RAW_QUESTIONS_BY_MODE = {
         { label: "الجوع", mediaKey: "kabsa" }
       ],
       correctIndex: 0
+    },
+    {
+      text: "موقف سريع: خويك تأخر عليك نصف ساعة بدون عذر؟",
+      options: [
+        { label: "أعاتبه بصراحة ووضوح", mediaKey: "coffee" },
+        { label: "أمشيها وأقول عادي", mediaKey: "tea" },
+        { label: "أرجع البيت أريح", mediaKey: "home" },
+        { label: "أطلب أكل وأنتظر", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: طلعت من مكان ولقيت الزحمة واقفة؟",
+      options: [
+        { label: "أغير طريقي أو أرجع البيت", mediaKey: "home" },
+        { label: "أشغل مقطع وأصبر", mediaKey: "coffee" },
+        { label: "أمر أخذ قهوة في الطريق", mediaKey: "coffee" },
+        { label: "أفكر في سفر بعيد عن الزحمة", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: أحد استهزأ بشيء يخص أهلك؟",
+      options: [
+        { label: "أرد بقوة ولا أسكت أبداً", mediaKey: "home" },
+        { label: "أنهي النقاش بحزم", mediaKey: "coffee" },
+        { label: "أقطع العلاقة فوراً", mediaKey: "tea" },
+        { label: "أوضح حدي بشدة", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: بطارية جوالك وصلت 3% وأنت برا؟",
+      options: [
+        { label: "أدور شاحن أو باور بانك فوراً", mediaKey: "home" },
+        { label: "أطفي الجوال وأكمل مشواري", mediaKey: "abha" },
+        { label: "أقعد في كوفي فيه شاحن", mediaKey: "coffee" },
+        { label: "أرجع البيت على طول", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: قالوا لك نختار مطعم بسرعة وكل واحد له رأي؟",
+      options: [
+        { label: "أختار أسرع شيء يشبعني", mediaKey: "burger" },
+        { label: "أقترح كبسة أو غداء دسم", mediaKey: "kabsa" },
+        { label: "أقول خلونا نروح قهوة أول", mediaKey: "coffee" },
+        { label: "أترك لهم الخيار وأمشي معهم", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: خلصت شغلك بدري وما عندك شيء؟",
+      options: [
+        { label: "أرجع البيت وأنام أو ألعب", mediaKey: "home" },
+        { label: "أطلع أروق على قهوة", mediaKey: "coffee" },
+        { label: "أرتب طلعة خفيفة", mediaKey: "tea" },
+        { label: "أطلب وجبة وأريح", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: أحد طلب منك خدمة وأنت تعبان جداً؟",
+      options: [
+        { label: "أعتذر بصراحة إني تعبان", mediaKey: "coffee" },
+        { label: "أقول أبشر وأنجزها", mediaKey: "home" },
+        { label: "أأجلها لين أصحى وأرتاح", mediaKey: "tea" },
+        { label: "أحاول أساعده باللي أقدر", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: صحيت وما لك نفس تكلم أحد؟",
+      options: [
+        { label: "أقعد لحالي وأشرب قهوة", mediaKey: "coffee" },
+        { label: "أرجع أنام وأسحب", mediaKey: "home" },
+        { label: "أرد باختصار وهدوء", mediaKey: "tea" },
+        { label: "أطلع أغير جو لحالي", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: عرض عليك خويك سفرة سريعة لأبها؟",
+      options: [
+        { label: "أوافق بدون تردد", mediaKey: "abha" },
+        { label: "أفكر في الميزانية والوقت", mediaKey: "coffee" },
+        { label: "أفضل أرتاح في البيت", mediaKey: "home" },
+        { label: "أقول نرتبها زين أول", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: نسيت محفظتك في البيت وأنت عند الكاشير؟",
+      options: [
+        { label: "أدفع من الجوال إذا متوفر", mediaKey: "home" },
+        { label: "أستسمح وأرجع أجيبها", mediaKey: "coffee" },
+        { label: "أكنسل الطلب بهدوء", mediaKey: "tea" },
+        { label: "أطلب من خويي يسدد وأحوله", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: طفشت في وسط جلسة طويلة؟",
+      options: [
+        { label: "أستأذن وأرجع البيت أنام", mediaKey: "home" },
+        { label: "أفتح الجوال شوي", mediaKey: "tea" },
+        { label: "أقترح نغير المكان أو نطلب قهوة", mediaKey: "coffee" },
+        { label: "أحاول أفتح سالفة تضحك", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: جاء وقت الغداء وأنت صايم أو مستعجل؟",
+      options: [
+        { label: "أأجلها لوقت راحة", mediaKey: "home" },
+        { label: "آكل شيء خفيف وسريع", mediaKey: "burger" },
+        { label: "أكتفي بقهوة أو شاي", mediaKey: "coffee" },
+        { label: "أرتب غداء دسم بعدها", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: أحد لف ودار عليك في كلامه؟",
+      options: [
+        { label: "أقول له عطني الزبدة مباشرة", mediaKey: "coffee" },
+        { label: "أرفع صوتي لو زادها", mediaKey: "home" },
+        { label: "أطنش وأمشي", mediaKey: "tea" },
+        { label: "أطلع وأريحه", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: عندك خيار بين قهوة أو شاي الحين؟",
+      options: [
+        { label: "قهوة أكيد", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "حسب المزاج", mediaKey: "home" },
+        { label: "ولا واحد الحين", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: خططت لطلعة ثم انقلبت أمطار وبراد؟",
+      options: [
+        { label: "أستمتع بالجو وأكملها", mediaKey: "abha" },
+        { label: "أحولها جلسة قهوة وشاي", mediaKey: "coffee" },
+        { label: "أرجع البيت وأروق", mediaKey: "home" },
+        { label: "أطلب أكل دافي", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: خويك قال لك نروح مكان كله إزعاج وصجة؟",
+      options: [
+        { label: "أرفض وأقعد في البيت أبرك", mediaKey: "home" },
+        { label: "أقول له نروح مكان هادي", mediaKey: "abha" },
+        { label: "أروح شوي وأستأذن", mediaKey: "tea" },
+        { label: "أروح لو فيه أكل زين", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: صحيت من النوم ومزاجك مقفل؟",
+      options: [
+        { label: "أنام زيادة لين يروق", mediaKey: "home" },
+        { label: "أشرب قهوة وأصحصح", mediaKey: "coffee" },
+        { label: "أجلس لحالي بدون كلام", mediaKey: "tea" },
+        { label: "أطلع أتمشى وأغير جو", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: سألوك عن خطتك للويكند؟",
+      options: [
+        { label: "راحة وبيت وجوال", mediaKey: "home" },
+        { label: "طلعة أو سفرة", mediaKey: "abha" },
+        { label: "قهوة وسوالف", mediaKey: "coffee" },
+        { label: "أكل وطلعات", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: انشغلت يوم كامل ونسيت تتغدى؟",
+      options: [
+        { label: "أعوضها بعشاء دسم أو كبسة", mediaKey: "kabsa" },
+        { label: "أطلب وجبة سريعة فوراً", mediaKey: "burger" },
+        { label: "آكل أي شيء متوفر وأنام", mediaKey: "home" },
+        { label: "أشرب قهوة أولاً", mediaKey: "coffee" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: أحد طلب منك تشارك رأيك قدام الكل؟",
+      options: [
+        { label: "أقول رأيي بكل صراحة", mediaKey: "coffee" },
+        { label: "أقوله باختصار وهدوء", mediaKey: "tea" },
+        { label: "أفضل أقوله على انفراد", mediaKey: "home" },
+        { label: "أمزح وأعديها", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: وصلت البيت بعد يوم طويل؟",
+      options: [
+        { label: "أريح وأقعد على جهازي", mediaKey: "home" },
+        { label: "أنام على طول", mediaKey: "home" },
+        { label: "أسوي قهوة أو شاي", mediaKey: "coffee" },
+        { label: "أدور شيء آكله", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: قالوا لك فيه تحدي مين يعرفك أكثر؟",
+      options: [
+        { label: "أتحمس وأشوف مين يجيبها", mediaKey: "coffee" },
+        { label: "أقول اللي يعاشرني بيعرف", mediaKey: "home" },
+        { label: "أضحك وأقول بنشوف", mediaKey: "tea" },
+        { label: "أحط أسئلة تفضحهم", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: خويك عزمك على قهوة بعد العشاء؟",
+      options: [
+        { label: "أوافق غالباً لو فاضي", mediaKey: "coffee" },
+        { label: "أقول له خلوها في البيت", mediaKey: "home" },
+        { label: "أعتذر لو تعبان", mediaKey: "tea" },
+        { label: "أقول له نمر نأخذ شيء بعد", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: حسيت بملل شديد في نص الأسبوع؟",
+      options: [
+        { label: "أنام وأريح", mediaKey: "home" },
+        { label: "أقلب في تيك توك", mediaKey: "home" },
+        { label: "أطلع أغير جو", mediaKey: "abha" },
+        { label: "أطلب شيء يعجبني", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: أحد حاول يقلل من احترامك؟",
+      options: [
+        { label: "أرد بحزم وما أسمح", mediaKey: "home" },
+        { label: "أحط له حد واضح", mediaKey: "coffee" },
+        { label: "أنهي الكلام معه", mediaKey: "tea" },
+        { label: "أوضح موقفي بصوت عالي", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: عندك اختيار بين سفر لأبها أو جلسة بيت؟",
+      options: [
+        { label: "لو الظروف مناسبة أبها", mediaKey: "abha" },
+        { label: "البيت أريح وأسهل", mediaKey: "home" },
+        { label: "حسب المزاج وقتها", mediaKey: "coffee" },
+        { label: "البيت مع طلعة خفيفة", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: صاحيت الفجر وما جاك نوم؟",
+      options: [
+        { label: "أقوم أسوي قهوة وأروق", mediaKey: "coffee" },
+        { label: "أمسك الجوال وأتصفح", mediaKey: "home" },
+        { label: "أسوي شاي دافي", mediaKey: "tea" },
+        { label: "أحاول أرجع أنام", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: قالوا لك نطلب غداء الحين وش تبي؟",
+      options: [
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "أي شيء جاهز", mediaKey: "home" },
+        { label: "شاي وخفايف", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: خلصت أسئلة التحدي، وش تقول؟",
+      options: [
+        { label: "نشوف مين حافظني صح", mediaKey: "coffee" },
+        { label: "سهلة للي يعرفني", mediaKey: "home" },
+        { label: "أتحداكم تجيبونها", mediaKey: "burger" },
+        { label: "بالتوفيق للجميع", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: لو خيروك تختم اليوم بشيء واحد، وش يكون؟",
+      options: [
+        { label: "قهوة وراحة في البيت", mediaKey: "coffee" },
+        { label: "نومة عميقة", mediaKey: "home" },
+        { label: "شاي وروقان", mediaKey: "tea" },
+        { label: "أكل يرضي البطن", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
     }
   ],
 
@@ -364,6 +948,306 @@ const RAW_QUESTIONS_BY_MODE = {
         { label: "فوق النص بشوي", mediaKey: "tea" },
         { label: "نص ونص", mediaKey: "burger" },
         { label: "بنشوف من يبدع", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو اقترحت طلعة مول زحمة، وش أقول لكم؟",
+      options: [
+        { label: "خلوني في البيت على جهازي أبرك", mediaKey: "home" },
+        { label: "نروح مكان هادي أحسن", mediaKey: "abha" },
+        { label: "نمر كوفي بدل الزحمة", mediaKey: "coffee" },
+        { label: "أروح معكم لو فيه أكل", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: مين أكثر واحد يعصب لو طولنا في الاختيار؟",
+      options: [
+        { label: "أنا لو جوعان أو مستعجل", mediaKey: "coffee" },
+        { label: "أطنش وأقول اختاروا أنتم", mediaKey: "tea" },
+        { label: "أقترح خيار سريع ونخلص", mediaKey: "burger" },
+        { label: "أقوم أرتبها بنفسي", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو طلعنا رحلة للشلة، وين أكون متحمس؟",
+      options: [
+        { label: "أبها والجو البارد", mediaKey: "abha" },
+        { label: "أي مكان هادي ومريح", mediaKey: "home" },
+        { label: "مكان فيه قهوة وسوالف", mediaKey: "coffee" },
+        { label: "مكان فيه أكل وجمعة", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: وش أكثر مشروب أطلبه معكم في القعدة؟",
+      options: [
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "مشروب بارد", mediaKey: "burger" },
+        { label: "حسب الجو", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو أحد في الشلة زعلني، وش أسوي؟",
+      options: [
+        { label: "أوضحها بصراحة ومباشرة", mediaKey: "coffee" },
+        { label: "أحط حد واضح ولا أعديها", mediaKey: "home" },
+        { label: "أهدأ وأتكلم معه", mediaKey: "tea" },
+        { label: "أبعد شوي لين يروق الجو", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: أكثر وقت أكون فيه متفاعل في القروب؟",
+      options: [
+        { label: "إذا كنت صاحي ورايق", mediaKey: "coffee" },
+        { label: "وقت السوالف والضحك", mediaKey: "home" },
+        { label: "إذا فيه طلعة أو خطة", mediaKey: "burger" },
+        { label: "في الليل والسهر", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو بنسوي غداء للشلة، وش أختار؟",
+      options: [
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "أي شيء متوفر وأنا جوعان", mediaKey: "home" },
+        { label: "قهوة وحلا بعد الغداء", mediaKey: "coffee" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو قلت لكم أنا طفشان، وش تتوقعون أسوي بعدها؟",
+      options: [
+        { label: "أروح أنام", mediaKey: "home" },
+        { label: "أفتح تيك توك", mediaKey: "tea" },
+        { label: "أطلع أغير جو", mediaKey: "abha" },
+        { label: "أشرب قهوة أو أطلب أكل", mediaKey: "coffee" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: وش أكثر شيء أقدره في الشلة؟",
+      options: [
+        { label: "الاحترام والوفاء والكرامة", mediaKey: "home" },
+        { label: "الوناسة والسوالف الحلوة", mediaKey: "coffee" },
+        { label: "المواقف وقت الشدة", mediaKey: "tea" },
+        { label: "الجمعات والطلعات", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو سألتكم وش أكثر شيء أحبه في الأكل؟",
+      options: [
+        { label: "اللي متوفر وقت ما أجوع", mediaKey: "burger" },
+        { label: "الكبسة والأكل الدسم", mediaKey: "kabsa" },
+        { label: "البرجر والوجبات السريعة", mediaKey: "burger" },
+        { label: "الشاي والقهوة مع الخفايف", mediaKey: "coffee" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: مين أكثر واحد يتأخر عن الموعد من بيننا؟",
+      options: [
+        { label: "حسب اليوم والنوم والزحمة", mediaKey: "home" },
+        { label: "أنا أحياناً لو صحيت متأخر", mediaKey: "coffee" },
+        { label: "إذا فيه مشوار بعيد", mediaKey: "abha" },
+        { label: "لو انشغلت قبل الطلعة", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو بنختار وجهة سفر للشلة، وش أرشح؟",
+      options: [
+        { label: "أبها", mediaKey: "abha" },
+        { label: "مكان هادي وبعيد عن الزحمة", mediaKey: "home" },
+        { label: "مدينة فيها طلعات ومطاعم", mediaKey: "burger" },
+        { label: "جلسة هادية ومريحة", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: وش أكثر شيء يخليني أضحك بدون توقف؟",
+      options: [
+        { label: "موقف عفوي أو قفشة في وقتها", mediaKey: "home" },
+        { label: "سوالف الشلة المعتادة", mediaKey: "coffee" },
+        { label: "مقالب خفيفة", mediaKey: "burger" },
+        { label: "ذكريات قديمة بيننا", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو قلت لكم خلاص بروح البيت، وش السبب؟",
+      options: [
+        { label: "أبي أرتاح أو أنام أو أقعد على جهازي", mediaKey: "home" },
+        { label: "تعبت من الزحمة والإزعاج", mediaKey: "abha" },
+        { label: "عندي شغل أو التزام", mediaKey: "coffee" },
+        { label: "نعسان ومالي حيل", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: وش أكثر مشروب أفضله لو طلعنا الصبح أو العصر؟",
+      options: [
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "مشروب بارد", mediaKey: "burger" },
+        { label: "حسب المكان", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو بنختار اسم لمزاجي اليومي، وش يكون؟",
+      options: [
+        { label: "قهوة وروقان وبيت", mediaKey: "coffee" },
+        { label: "نوم وراحة", mediaKey: "home" },
+        { label: "سفر لأبها", mediaKey: "abha" },
+        { label: "شاي وهدوء", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو أحد سألني وش أكثر تطبيق تقعد عليه؟",
+      options: [
+        { label: "تيك توك", mediaKey: "home" },
+        { label: "تطبيقات السوالف والمقاطع", mediaKey: "coffee" },
+        { label: "تطبيقات الأكل والطلعات", mediaKey: "burger" },
+        { label: "حسب الوقت", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو طلعنا عشا للشلة، وش يعجبني؟",
+      options: [
+        { label: "برجر", mediaKey: "burger" },
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "قهوة وحلا بعد العشا", mediaKey: "coffee" },
+        { label: "أي شيء خفيف وجميل", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو عصبت وأنا معكم، وش أفضل شيء تسوونه؟",
+      options: [
+        { label: "تخلوني أهدأ ولا تزيدونها", mediaKey: "home" },
+        { label: "تغيرون الجو وتروقوني", mediaKey: "coffee" },
+        { label: "تخففون عني بهدوء", mediaKey: "tea" },
+        { label: "تطلعون معي مكان هادي", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: مين أكثر واحد يوافقني على قعدة البيت؟",
+      options: [
+        { label: "اللي يحب الراحة والهدوء مثلي", mediaKey: "home" },
+        { label: "اللي يجي يشرب قهوة ويسولف", mediaKey: "coffee" },
+        { label: "اللي يبي يرتاح من الزحمة", mediaKey: "tea" },
+        { label: "اللي يطلب أكل ونجلس", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو سألتكم وش خطي الأحمر؟",
+      options: [
+        { label: "الأهل والكرامة", mediaKey: "home" },
+        { label: "الاحترام المتبادل", mediaKey: "coffee" },
+        { label: "الصدق والوضوح", mediaKey: "tea" },
+        { label: "عدم التعدي على الحدود", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو بنسوي تحدي ثاني بعد هذا، وش نختار؟",
+      options: [
+        { label: "أسئلة مواقف أو صور", mediaKey: "burger" },
+        { label: "تحدي أصعب يختبركم صح", mediaKey: "coffee" },
+        { label: "تحدي خفيف وممتع", mediaKey: "tea" },
+        { label: "نفس الحماس والضحك", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو غبت عن الطلعة، وش العذر الأقرب للواقع؟",
+      options: [
+        { label: "مرتاح في البيت أو نايم أو مشغول", mediaKey: "home" },
+        { label: "مسافر أو طالع مشوار", mediaKey: "abha" },
+        { label: "عندي ضغط أو تعب", mediaKey: "coffee" },
+        { label: "مالي مزاج أطلع", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: وش أكثر شيء يخليني أقول تم؟",
+      options: [
+        { label: "إذا الفكرة رايقة ومناسبة", mediaKey: "coffee" },
+        { label: "إذا فيها سفر لأبها", mediaKey: "abha" },
+        { label: "إذا فيها أكل وأنا جيعان", mediaKey: "burger" },
+        { label: "إذا مريحة وما فيها كلافة", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو قعدنا في كوفي، وش أطلب غالباً؟",
+      options: [
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "حلا مع القهوة", mediaKey: "burger" },
+        { label: "أكتفي بالقهوة", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو بنوصف علاقتنا في كلمة، وش أختار؟",
+      options: [
+        { label: "صحبة وأخوة", mediaKey: "home" },
+        { label: "سوالف وروقان", mediaKey: "coffee" },
+        { label: "ضحك وذكريات", mediaKey: "burger" },
+        { label: "راحة وتفاهم", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو جيتكم في يوم مطر، وش تتوقعون؟",
+      options: [
+        { label: "مبسوط ورايق للجو", mediaKey: "abha" },
+        { label: "مشتهي قهوة أو شاي", mediaKey: "coffee" },
+        { label: "أقترح جلسة هادية", mediaKey: "tea" },
+        { label: "مروق على الآخر", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو سألتم مين بيجيب أعلى درجة في الشلة؟",
+      options: [
+        { label: "الأقرب لي والأكثر ملاحظة", mediaKey: "home" },
+        { label: "اللي يركز زين في الخيارات", mediaKey: "coffee" },
+        { label: "مفاجأة من الشلة", mediaKey: "burger" },
+        { label: "بنشوف في لوحة النتائج", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: وش أكثر شيء يخليني أقول لكم يعطيكم العافية؟",
+      options: [
+        { label: "لما تشاركوني التحدي وتلعبونه", mediaKey: "coffee" },
+        { label: "لما تضبطون الجلسة والجمعة", mediaKey: "home" },
+        { label: "لما تجيبون درجات عالية", mediaKey: "burger" },
+        { label: "على كل جمعة حلوة", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو بنختم تحدي الشلة بسؤال أخير، وش يكون؟",
+      options: [
+        { label: "هل عرفتوني صدق؟", mediaKey: "coffee" },
+        { label: "مين أكثر واحد حافظ طبعي؟", mediaKey: "home" },
+        { label: "مستعدين لجولة ثانية؟", mediaKey: "burger" },
+        { label: "نروق على قهوة بعدها؟", mediaKey: "tea" }
       ],
       correctIndex: 0
     }
@@ -469,15 +1353,315 @@ const RAW_QUESTIONS_BY_MODE = {
         { label: "البيت", mediaKey: "home" }
       ],
       correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش الخيار الأقرب لطلعة نهاية أسبوع هادية؟",
+      options: [
+        { label: "أبها", mediaKey: "abha" },
+        { label: "البيت", mediaKey: "home" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو جيعان في نص الليل وش تفتح في بالي؟",
+      options: [
+        { label: "برجر", mediaKey: "burger" },
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "البيت", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش الصورة اللي تعبر عن روقان الصباح؟",
+      options: [
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "أبها", mediaKey: "abha" },
+        { label: "البيت", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو بنختار أكل لجمعة شبابية دسمة، وش أختار؟",
+      options: [
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش المكان اللي أرتاح فيه لما أكون طفشان؟",
+      options: [
+        { label: "البيت", mediaKey: "home" },
+        { label: "أبها", mediaKey: "abha" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو بختار مشروب دافي بعد مشوار طويل؟",
+      options: [
+        { label: "شاي", mediaKey: "tea" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "كبسة", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش الصورة الأقرب لجو المطر والضباب؟",
+      options: [
+        { label: "أبها", mediaKey: "abha" },
+        { label: "البيت", mediaKey: "home" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو بختار وجبة سريعة على الماشي؟",
+      options: [
+        { label: "برجر", mediaKey: "burger" },
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش أكثر شيء يرافق جلستي على الجهاز؟",
+      options: [
+        { label: "البيت", mediaKey: "home" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "برجر", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو بنختار غداء بيت أصيل من الصور؟",
+      options: [
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش الصورة اللي أختارها لو أبي أروق لحالي؟",
+      options: [
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "البيت", mediaKey: "home" },
+        { label: "أبها", mediaKey: "abha" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو سألتني وين تهرب من زحمة المدينة؟",
+      options: [
+        { label: "أبها", mediaKey: "abha" },
+        { label: "البيت", mediaKey: "home" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "قهوة", mediaKey: "coffee" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش الخيار الأقرب لخفايف العصر؟",
+      options: [
+        { label: "شاي", mediaKey: "tea" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "أبها", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو أشتهي شيء يشبع بسرعة من الصور؟",
+      options: [
+        { label: "برجر", mediaKey: "burger" },
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش المكان اللي أرجع له آخر اليوم؟",
+      options: [
+        { label: "البيت", mediaKey: "home" },
+        { label: "أبها", mediaKey: "abha" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "كبسة", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو بختار صورة تمثل الطلعات والسفر؟",
+      options: [
+        { label: "أبها", mediaKey: "abha" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "البيت", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش المشروب اللي أفضله مع جلسة هادية؟",
+      options: [
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "كبسة", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو بنختار وجبة غداء ثقيلة وتشبع؟",
+      options: [
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "قهوة", mediaKey: "coffee" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش الصورة اللي تمثل النوم والراحة؟",
+      options: [
+        { label: "البيت", mediaKey: "home" },
+        { label: "أبها", mediaKey: "abha" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو طالعين نتمشى في جو حلو، وش أختار؟",
+      options: [
+        { label: "أبها", mediaKey: "abha" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "برجر", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش الخيار الأقرب لعشاء خفيف وسريع؟",
+      options: [
+        { label: "برجر", mediaKey: "burger" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "كبسة", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش المشروب اللي يضبط مع الجو البارد؟",
+      options: [
+        { label: "شاي", mediaKey: "tea" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "كبسة", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو عازمك على وليمة غداء، وش الصورة؟",
+      options: [
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش المكان اللي أكون فيه أغلب وقتي؟",
+      options: [
+        { label: "البيت", mediaKey: "home" },
+        { label: "أبها", mediaKey: "abha" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "برجر", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو بختار صورة تناسب مزاج القهوة والسهر؟",
+      options: [
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "البيت", mediaKey: "home" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "أبها", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو بختار صورة لوجهة سفر مفضلة؟",
+      options: [
+        { label: "أبها", mediaKey: "abha" },
+        { label: "البيت", mediaKey: "home" },
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "برجر", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش الخيار الأقرب لوقتي لما أكون تعبان؟",
+      options: [
+        { label: "البيت", mediaKey: "home" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "برجر", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو جيعان وأبي شيء يملي العين والبطن؟",
+      options: [
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش الخيار الأقرب لوجبة سريعة بعد مشوار؟",
+      options: [
+        { label: "برجر", mediaKey: "burger" },
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش الصورة اللي تمثل روقاني في نهاية اليوم؟",
+      options: [
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "البيت", mediaKey: "home" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "أبها", mediaKey: "abha" }
+      ],
+      correctIndex: 0
     }
   ]
 };
 
 const QUESTIONS_BY_MODE = {
-  tree: expandBankTo40(RAW_QUESTIONS_BY_MODE.tree, "tree"),
-  mask: expandBankTo40(RAW_QUESTIONS_BY_MODE.mask, "mask"),
-  squad: expandBankTo40(RAW_QUESTIONS_BY_MODE.squad, "squad"),
-  pick: expandBankTo40(RAW_QUESTIONS_BY_MODE.pick, "pick")
+  tree: normalizeBank40(RAW_QUESTIONS_BY_MODE.tree, "tree"),
+  mask: normalizeBank40(RAW_QUESTIONS_BY_MODE.mask, "mask"),
+  squad: normalizeBank40(RAW_QUESTIONS_BY_MODE.squad, "squad"),
+  pick: normalizeBank40(RAW_QUESTIONS_BY_MODE.pick, "pick")
 };
 
 function getBankForMode(mode) {
@@ -781,7 +1965,7 @@ async function finishQuizSetup() {
     console.error("خطأ أثناء حفظ التحدي في Firestore:", err);
   }
 
-  document.getElementById("shareUrlInput").value = `${window.location.origin}/?quiz=${randomCode}`;
+  document.getElementById("shareUrlInput").value = `${window.location.origin}${window.location.pathname}?quiz=${randomCode}`;
   await refreshAttemptsFromCloud();
   switchView("view-share");
 }
