@@ -32,7 +32,34 @@ const CATS = [
   { id: "calico", name: "الملون" }
 ];
 
-const QUESTIONS_BY_MODE = {
+const TARGET_QUESTION_COUNT = 10;
+
+function expandBankTo40(baseList, modeLabel) {
+  const result = [];
+  const extraPrompts = [
+    { suffix: " (تحدي إضافي)", flip: 1 },
+    { suffix: " — لو خيروك مرة ثانية", flip: 2 },
+    { suffix: " — في أوقات الروقان", flip: 3 }
+  ];
+
+  for (let i = 0; i < 40; i++) {
+    const src = baseList[i % baseList.length];
+    const round = Math.floor(i / baseList.length);
+    const extra = round > 0 ? extraPrompts[(round - 1) % extraPrompts.length] : null;
+    const text = extra ? `${src.text}${extra.suffix}` : src.text;
+    const correctIndex = extra ? (src.correctIndex + extra.flip) % src.options.length : src.correctIndex;
+
+    result.push({
+      id: `${modeLabel}_${i + 1}`,
+      text,
+      options: src.options.map(o => ({ ...o })),
+      correctIndex
+    });
+  }
+  return result;
+}
+
+const RAW_QUESTIONS_BY_MODE = {
   tree: [
     {
       text: "لو انزنقت في آخر الشهر وما بقى معي إلا 20 ريال، وش أطلب؟",
@@ -446,9 +473,20 @@ const QUESTIONS_BY_MODE = {
   ]
 };
 
-function getQuestionsForMode(mode) {
+const QUESTIONS_BY_MODE = {
+  tree: expandBankTo40(RAW_QUESTIONS_BY_MODE.tree, "tree"),
+  mask: expandBankTo40(RAW_QUESTIONS_BY_MODE.mask, "mask"),
+  squad: expandBankTo40(RAW_QUESTIONS_BY_MODE.squad, "squad"),
+  pick: expandBankTo40(RAW_QUESTIONS_BY_MODE.pick, "pick")
+};
+
+function getBankForMode(mode) {
   const list = QUESTIONS_BY_MODE[mode] || QUESTIONS_BY_MODE.tree;
   return JSON.parse(JSON.stringify(list));
+}
+
+function getDefaultSelectedTen(bank) {
+  return JSON.parse(JSON.stringify(bank.slice(0, TARGET_QUESTION_COUNT)));
 }
 
 const savedQuizCode = localStorage.getItem("meowquiz_active_code") || "";
@@ -458,7 +496,10 @@ let state = {
   creatorName: "",
   creatorCat: "classic",
   mode: "tree",
-  questions: getQuestionsForMode("tree"),
+  bankQuestions: getBankForMode("tree"),
+  selectedQuestions: getDefaultSelectedTen(getBankForMode("tree")),
+  editingIndices: new Set(),
+  questions: getDefaultSelectedTen(getBankForMode("tree")),
   friendName: "",
   friendCat: "ginger",
   currentQ: 0,
@@ -493,7 +534,9 @@ function selectFriendCat(id) { state.friendCat = id; initSelectors(); }
 
 function selectMode(mode, el) {
   state.mode = mode;
-  state.questions = getQuestionsForMode(mode);
+  state.bankQuestions = getBankForMode(mode);
+  state.selectedQuestions = getDefaultSelectedTen(state.bankQuestions);
+  state.editingIndices.clear();
   document.querySelectorAll(".mode-card").forEach(c => c.classList.remove("selected"));
   el.classList.add("selected");
 }
@@ -512,6 +555,12 @@ function startSetup() {
   const name = document.getElementById("creatorNameInput").value.trim();
   if (!name) return alert("اكتب اسمك أولاً!");
   state.creatorName = name;
+  if (!state.bankQuestions || state.bankQuestions.length !== 40) {
+    state.bankQuestions = getBankForMode(state.mode);
+  }
+  if (!Array.isArray(state.selectedQuestions) || state.selectedQuestions.length === 0) {
+    state.selectedQuestions = getDefaultSelectedTen(state.bankQuestions);
+  }
   renderQuestionsEditor();
   switchView("view-setup");
 }
@@ -523,56 +572,198 @@ function escapeAttr(str = "") {
     .replace(/</g, "&lt;");
 }
 
+function escapeHtml(str = "") {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function isQuestionSelected(bankItem) {
+  return state.selectedQuestions.some(q => q.id === bankItem.id);
+}
+
+function toggleBankQuestionSelection(bankIdx) {
+  const bankItem = state.bankQuestions[bankIdx];
+  if (!bankItem) return;
+
+  const existingIdx = state.selectedQuestions.findIndex(q => q.id === bankItem.id);
+  if (existingIdx !== -1) {
+    state.selectedQuestions.splice(existingIdx, 1);
+    state.editingIndices.clear();
+    renderQuestionsEditor();
+    return;
+  }
+
+  if (state.selectedQuestions.length >= TARGET_QUESTION_COUNT) {
+    return alert(`الحد الأقصى ${TARGET_QUESTION_COUNT} أسئلة! احذف سؤالاً من المختارة أولاً لتبديله.`);
+  }
+
+  state.selectedQuestions.push(JSON.parse(JSON.stringify(bankItem)));
+  renderQuestionsEditor();
+}
+
+function autoPickTenQuestions() {
+  state.selectedQuestions = getDefaultSelectedTen(state.bankQuestions);
+  state.editingIndices.clear();
+  renderQuestionsEditor();
+}
+
+function clearSelectedQuestions() {
+  state.selectedQuestions = [];
+  state.editingIndices.clear();
+  renderQuestionsEditor();
+}
+
+function toggleEditQuestion(qIdx) {
+  if (state.editingIndices.has(qIdx)) {
+    state.editingIndices.delete(qIdx);
+  } else {
+    state.editingIndices.add(qIdx);
+  }
+  renderQuestionsEditor();
+}
+
+function removeSelectedQuestion(qIdx) {
+  state.selectedQuestions.splice(qIdx, 1);
+  state.editingIndices.clear();
+  renderQuestionsEditor();
+}
+
 function renderQuestionsEditor() {
   const container = document.getElementById("questionsEditor");
-  container.innerHTML = state.questions.map((q, qIdx) => `
+  const selectedCount = state.selectedQuestions.length;
+  const isFull = selectedCount >= TARGET_QUESTION_COUNT;
+
+  const selectedHtml = `
+    <div class="q-box" style="margin-bottom:18px;">
+      <div class="section-header" style="margin-bottom:10px;">
+        <div>
+          <strong>الأسئلة المختارة للتحدي (${selectedCount} / ${TARGET_QUESTION_COUNT})</strong>
+          <div style="font-size:0.85rem; color:#6b7280;">اختر 10 أسئلة ثم اضغط "تعديل" على أي سؤال تبي تغيّر نصه أو خياراته أو إجابته الصحيحة.</div>
+        </div>
+        <div class="actions-row" style="gap:6px;">
+          <button type="button" class="btn-ghost" onclick="autoPickTenQuestions()">اختيار 10 تلقائياً</button>
+          ${selectedCount > 0 ? `<button type="button" class="btn-ghost" onclick="clearSelectedQuestions()">إلغاء التحديد</button>` : ""}
+        </div>
+      </div>
+
+      ${selectedCount === 0
+        ? `<p class="subtitle center" style="margin:12px 0;">لم تختر أي سؤال بعد. حدد ${TARGET_QUESTION_COUNT} أسئلة من القائمة بالأسفل.</p>`
+        : state.selectedQuestions.map((q, qIdx) => {
+            const isEditing = state.editingIndices.has(qIdx);
+            const correctOpt = q.options[q.correctIndex] || q.options[0];
+            return `
+              <div class="q-box" style="margin-bottom:10px;">
+                <div class="section-header" style="align-items:center; margin-bottom:${isEditing ? '12px' : '0'};">
+                  <div>
+                    <span class="badge">سؤال ${qIdx + 1}</span>
+                    <div style="font-weight:600; margin-top:4px;">${escapeHtml(q.text || "سؤال بدون نص")}</div>
+                    <div style="font-size:0.82rem; color:#059669; margin-top:2px;">الإجابة الصحيحة: ${escapeHtml(correctOpt ? correctOpt.label : "")}</div>
+                  </div>
+                  <div class="actions-row" style="gap:6px;">
+                    <button type="button" class="btn-secondary" style="padding:7px 12px; font-size:0.85rem;" onclick="toggleEditQuestion(${qIdx})">
+                      ${isEditing ? "إغلاق التعديل" : "تعديل"}
+                    </button>
+                    <button type="button" class="btn-ghost" style="padding:7px 10px; font-size:0.85rem;" onclick="removeSelectedQuestion(${qIdx})">
+                      إزالة
+                    </button>
+                  </div>
+                </div>
+
+                ${isEditing ? `
+                  <input
+                    type="text"
+                    value="${escapeAttr(q.text)}"
+                    oninput="updateQuestionText(${qIdx}, this.value)"
+                    placeholder="اكتب نص السؤال..."
+                  />
+                  <div class="q-options-edit">
+                    ${q.options.map((opt, oIdx) => `
+                      <div class="opt-edit-row ${q.correctIndex === oIdx ? 'active' : ''}">
+                        <button
+                          type="button"
+                          class="opt-check-btn"
+                          onclick="setCorrectOption(${qIdx}, ${oIdx})"
+                          title="تحديد كإجابة صحيحة"
+                        >
+                          ${q.correctIndex === oIdx ? '✔' : '○'}
+                        </button>
+                        <input
+                          type="text"
+                          class="opt-text-input"
+                          value="${escapeAttr(opt.label)}"
+                          oninput="updateOptionLabel(${qIdx}, ${oIdx}, this.value)"
+                          placeholder="الخيار ${oIdx + 1}"
+                        />
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")
+      }
+    </div>
+  `;
+
+  const bankHtml = `
     <div class="q-box">
-      <label>السؤال ${qIdx + 1}</label>
-      <input
-        type="text"
-        value="${escapeAttr(q.text)}"
-        oninput="updateQuestionText(${qIdx}, this.value)"
-        placeholder="اكتب نص السؤال..."
-      />
-      <div class="q-options-edit">
-        ${q.options.map((opt, oIdx) => `
-          <div class="opt-edit-row ${q.correctIndex === oIdx ? 'active' : ''}">
+      <div class="section-header" style="margin-bottom:12px;">
+        <div>
+          <strong>بنك الأسئلة (${state.bankQuestions.length} سؤال)</strong>
+          <div style="font-size:0.85rem; color:#6b7280;">المحدد: ${selectedCount} من ${TARGET_QUESTION_COUNT} أسئلة</div>
+        </div>
+        <span class="badge ${selectedCount === TARGET_QUESTION_COUNT ? 'success' : ''}">${selectedCount} / ${TARGET_QUESTION_COUNT}</span>
+      </div>
+
+      ${state.bankQuestions.map((item, idx) => {
+        const checked = isQuestionSelected(item);
+        const disabled = !checked && isFull;
+        return `
+          <div class="leader-row" style="margin-bottom:8px; opacity:${disabled ? '0.55' : '1'};">
+            <div style="flex:1; padding-left:10px;">
+              <div style="font-weight:600; font-size:0.92rem;">${idx + 1}. ${escapeHtml(item.text)}</div>
+              <div style="font-size:0.78rem; color:#6b7280;">الخيارات: ${item.options.map(o => escapeHtml(o.label)).join(" • ")}</div>
+            </div>
             <button
               type="button"
-              class="opt-check-btn"
-              onclick="setCorrectOption(${qIdx}, ${oIdx})"
-              title="تحديد كإجابة صحيحة"
+              class="${checked ? 'btn-primary' : 'btn-secondary'}"
+              style="padding:7px 12px; font-size:0.82rem; flex-shrink:0;"
+              ${disabled ? 'disabled' : ''}
+              onclick="toggleBankQuestionSelection(${idx})"
             >
-              ${q.correctIndex === oIdx ? '✔' : '○'}
+              ${checked ? "مختار ✓" : "اختيار"}
             </button>
-            <input
-              type="text"
-              class="opt-text-input"
-              value="${escapeAttr(opt.label)}"
-              oninput="updateOptionLabel(${qIdx}, ${oIdx}, this.value)"
-              placeholder="الخيار ${oIdx + 1}"
-            />
           </div>
-        `).join("")}
-      </div>
+        `;
+      }).join("")}
     </div>
-  `).join("");
+  `;
+
+  container.innerHTML = selectedHtml + bankHtml;
 }
 
 function updateQuestionText(qIdx, val) {
-  state.questions[qIdx].text = val;
+  state.selectedQuestions[qIdx].text = val;
 }
 
 function updateOptionLabel(qIdx, oIdx, val) {
-  state.questions[qIdx].options[oIdx].label = val;
+  state.selectedQuestions[qIdx].options[oIdx].label = val;
 }
 
 function setCorrectOption(qIdx, oIdx) {
-  state.questions[qIdx].correctIndex = oIdx;
+  state.selectedQuestions[qIdx].correctIndex = oIdx;
   renderQuestionsEditor();
 }
 
 async function finishQuizSetup() {
+  if (state.selectedQuestions.length !== TARGET_QUESTION_COUNT) {
+    return alert(`اختر ${TARGET_QUESTION_COUNT} أسئلة بالضبط قبل إنشاء التحدي (المحدد حالياً: ${state.selectedQuestions.length}).`);
+  }
+
+  state.questions = JSON.parse(JSON.stringify(state.selectedQuestions));
+
   const randomCode = Math.random().toString(36).substring(2, 7).toUpperCase();
   state.quizCode = randomCode;
   localStorage.setItem("meowquiz_active_code", randomCode);
@@ -780,7 +971,7 @@ async function loadQuizFromUrlIfPresent() {
       if (Array.isArray(data.questions) && data.questions.length > 0) {
         state.questions = data.questions;
       } else {
-        state.questions = getQuestionsForMode(state.mode);
+        state.questions = getDefaultSelectedTen(getBankForMode(state.mode));
       }
       document.getElementById("targetCreatorName").innerText = state.creatorName;
       document.getElementById("friendIntro").style.display = "block";
@@ -803,6 +994,11 @@ Object.assign(window, {
   beginQuestions,
   selectCreatorCat,
   selectFriendCat,
+  toggleBankQuestionSelection,
+  autoPickTenQuestions,
+  clearSelectedQuestions,
+  toggleEditQuestion,
+  removeSelectedQuestion,
   updateQuestionText,
   updateOptionLabel,
   setCorrectOption,
