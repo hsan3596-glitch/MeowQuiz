@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeowQuiz — تحدي الأصدقاء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- شاشة الانترو الافتتاحية -->
+  <div id="intro-splash" class="intro-splash">
+    <div class="intro-content">
+      <div class="intro-logo">
+        <img src="assets/cats/cat-classic.png" alt="MeowQuiz Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="intro-fallback" style="display:none;">🐾</div>
+      </div>
+      <h1 class="intro-title">MeowQuiz</h1>
+      <p class="intro-tagline">اختبر صحبة أصحابك.. وشوف مين حافظك صدق!</p>
+      <div class="intro-loader"><span></span></div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" onclick="goHome()">
+        <span class="brand-dot"></span>
+        <span>MeowQuiz</span>
+      </div>
+      <button class="btn-ghost" onclick="showDashboard()">لوحة النتائج (<span id="attemptsCountBadge">0</span>)</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- الشاشة 1: البداية واختيار التحدي -->
+    <section id="view-home" class="view active">
+      <div class="hero-card">
+        <span class="badge">تحدي الأصدقاء التفاعلي</span>
+        <h1>كم واحد من أصحابك يعرفك صدق؟</h1>
+        <p class="subtitle">اختر شخصيتك، حدد نوع التحدي، وأرسل الرابط لشلتك وشوف ترتيبهم.</p>
+
+        <div class="form-group">
+          <label>اسمك أو لقبك</label>
+          <input type="text" id="creatorNameInput" placeholder="اكتب اسمك هنا..." maxlength="24" />
+        </div>
+
+        <div class="form-group">
+          <label>اختر شخصيتك</label>
+          <div id="catSelector" class="cat-grid"></div>
+        </div>
+
+        <div class="form-group">
+          <label>اختر نمط التحدي</label>
+          <div class="mode-grid">
+            <div class="mode-card selected" data-mode="tree" onclick="selectMode('tree', this)">
+              <h3>شجرة القطاوة</h3>
+              <p>كل صديق يتسلق الشجرة حسب درجته في اختبارك.</p>
+            </div>
+            <div class="mode-card" data-mode="mask" onclick="selectMode('mask', this)">
+              <h3>كشف القناع</h3>
+              <p>أسئلة مواقف سريعة بمؤقت 10 ثواني لكل سؤال.</p>
+            </div>
+            <div class="mode-card" data-mode="squad" onclick="selectMode('squad', this)">
+              <h3>تحدي الشلة</h3>
+              <p>مقارنة مباشرة بين كل اللي يدخلون الرابط.</p>
+            </div>
+            <div class="mode-card" data-mode="pick" onclick="selectMode('pick', this)">
+              <h3>اختر عني</h3>
+              <p>تحدي يعتمد على الصور الحقيقية لاختياراتك.</p>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary full" onclick="startSetup()">ابدأ إعداد الأسئلة</button>
+      </div>
+    </section>
+
+    <!-- الشاشة 2: إعداد الأسئلة -->
+    <section id="view-setup" class="view">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2 id="setupTitle">جاوب عن نفسك أولاً</h2>
+            <p class="subtitle">اختر إجابتك الصحيحة أو عدّل نص السؤال.</p>
+          </div>
+          <button class="btn-ghost" onclick="goHome()">رجوع</button>
+        </div>
+        <div id="questionsEditor" class="questions-list"></div>
+        <button class="btn-primary full" onclick="finishQuizSetup()">حفظ التحدي وتوليد الرابط</button>
+      </div>
+    </section>
+
+    <!-- الشاشة 3: مشاركة الرابط وتجربته -->
+    <section id="view-share" class="view">
+      <div class="card center">
+        <span class="badge success">التحدي جاهز للمشاركة</span>
+        <h2>رابط التحدي الخاص فيك</h2>
+        <p class="subtitle">انسخ الرابط وأرسله لأصحابك، وأي نتيجة بتوصلك في لوحة النتائج.</p>
+        <div class="share-box">
+          <input type="text" id="shareUrlInput" readonly value="https://meowquiz.app/c/X94K2" />
+          <button class="btn-primary" onclick="copyShareLink()">نسخ الرابط</button>
+        </div>
+        <div class="actions-row">
+          <button class="btn-secondary" onclick="startFriendPlay()">جرّب الاختبار كصديق الآن</button>
+          <button class="btn-ghost" onclick="showDashboard()">عرض لوحة النتائج</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- الشاشة 4: اللعب كصديق -->
+    <section id="view-play" class="view">
+      <div class="card">
+        <div id="friendIntro">
+          <h2>تحدي <span id="targetCreatorName">صاحبك</span></h2>
+          <p class="subtitle">اكتب اسمك واختر شخصيتك قبل تبدأ التخمين.</p>
+          <div class="form-group">
+            <label>اسمك</label>
+            <input type="text" id="friendNameInput" placeholder="اكتب اسمك..." maxlength="24" />
+          </div>
+          <div class="form-group">
+            <label>شخصيتك</label>
+            <div id="friendCatSelector" class="cat-grid"></div>
+          </div>
+          <button class="btn-primary full" onclick="beginQuestions()">ابدأ التحدي</button>
+        </div>
+
+        <div id="playArena" style="display:none;">
+          <div class="play-meta">
+            <span id="questionCounter">سؤال 1 من 5</span>
+            <span id="timerBadge" class="timer-pill" style="display:none;">10ث</span>
+          </div>
+          <h2 id="currentQuestionText" class="q-title"></h2>
+          <div id="playOptionsGrid" class="options-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- الشاشة 5: النتيجة وشجرة القطاوة -->
+    <section id="view-result" class="view">
+      <div class="card center">
+        <span class="badge">النتيجة النهائية</span>
+        <h2 id="resultRankTitle">حافظك صم</h2>
+        <div class="score-circle">
+          <span id="finalScoreText">5/5</span>
+        </div>
+        <p id="resultSubtext" class="subtitle"></p>
+
+        <div id="treeVisualBox" class="tree-showcase"></div>
+
+        <div class="actions-row">
+          <button class="btn-primary" onclick="showDashboard()">لوحة ترتيب الأصدقاء</button>
+          <button class="btn-secondary" onclick="goHome()">إنشاء تحدي جديد</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- الشاشة 6: لوحة متابعة النتائج لصاحب الرابط -->
+    <section id="view-dashboard" class="view">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2>لوحة متابعة النتائج</h2>
+            <p class="subtitle">كل شخص دخل رابطك وكم جاب في التحدي.</p>
+          </div>
+          <button class="btn-ghost" onclick="goHome()">الرئيسية</button>
+        </div>
+        <div id="leaderboardList" class="leaderboard-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="media-config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
