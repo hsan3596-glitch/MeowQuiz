@@ -32,58 +32,424 @@ const CATS = [
   { id: "calico", name: "الملون" }
 ];
 
-const DEFAULT_QUESTIONS = [
-  {
-    text: "لو انزنقت في آخر الشهر وما بقى معي إلا 20 ريال، وش أطلب؟",
-    options: [
-      { label: "شاورما وعصير", mediaKey: "burger" },
-      { label: "قهوة سوداء", mediaKey: "coffee" },
-      { label: "أطبخ في البيت", mediaKey: "home" },
-      { label: "رز ودجاج", mediaKey: "kabsa" }
-    ],
-    correctIndex: 0
-  },
-  {
-    text: "وش أكثر مشروب مستحيل أرفضه؟",
-    options: [
-      { label: "قهوة مختصة", mediaKey: "coffee" },
-      { label: "شاي بالنعناع", mediaKey: "tea" },
-      { label: "مشروب بارد", mediaKey: "burger" },
-      { label: "أي شيء دافي", mediaKey: "home" }
-    ],
-    correctIndex: 0
-  },
-  {
-    text: "لو قررت أسافر فجأة لحالي، وين تتوقع بروح؟",
-    options: [
-      { label: "أبها والجو البارد", mediaKey: "abha" },
-      { label: "أجلس في البيت أريح", mediaKey: "home" },
-      { label: "أطلع أتمشى وأتعشى", mediaKey: "burger" },
-      { label: "كشتة وبر", mediaKey: "tea" }
-    ],
-    correctIndex: 0
-  },
-  {
-    text: "إذا تضايقت أو عصبت، وش أسوي غالباً؟",
-    options: [
-      { label: "أنام وأسحب على الكل", mediaKey: "home" },
-      { label: "أطلب أكل يروقني", mediaKey: "burger" },
-      { label: "أشرب قهوة وأهدأ", mediaKey: "coffee" },
-      { label: "أطلع أغير جو", mediaKey: "abha" }
-    ],
-    correctIndex: 0
-  },
-  {
-    text: "وش أفضل قعدة عندي في الويكند؟",
-    options: [
-      { label: "البيت والجوال واللعب", mediaKey: "home" },
-      { label: "عزيمة وغداء ثقيل", mediaKey: "kabsa" },
-      { label: "كوفي وسوالف", mediaKey: "coffee" },
-      { label: "طلعة بر وشاي", mediaKey: "tea" }
-    ],
-    correctIndex: 0
-  }
-];
+const QUESTIONS_BY_MODE = {
+  tree: [
+    {
+      text: "لو انزنقت في آخر الشهر وما بقى معي إلا 20 ريال، وش أطلب؟",
+      options: [
+        { label: "شاورما وعصير", mediaKey: "burger" },
+        { label: "قهوة سوداء", mediaKey: "coffee" },
+        { label: "أطبخ في البيت", mediaKey: "home" },
+        { label: "رز ودجاج", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر مشروب مستحيل أرفضه؟",
+      options: [
+        { label: "قهوة مختصة", mediaKey: "coffee" },
+        { label: "شاي بالنعناع", mediaKey: "tea" },
+        { label: "مشروب بارد", mediaKey: "burger" },
+        { label: "أي شيء دافي", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو قررت أسافر فجأة لحالي، وين تتوقع بروح؟",
+      options: [
+        { label: "أبها والجو البارد", mediaKey: "abha" },
+        { label: "أجلس في البيت أريح", mediaKey: "home" },
+        { label: "أطلع أتمشى وأتعشى", mediaKey: "burger" },
+        { label: "كشتة وبر", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "إذا تضايقت أو عصبت، وش أسوي غالباً؟",
+      options: [
+        { label: "أنام وأسحب على الكل", mediaKey: "home" },
+        { label: "أطلب أكل يروقني", mediaKey: "burger" },
+        { label: "أشرب قهوة وأهدأ", mediaKey: "coffee" },
+        { label: "أطلع أغير جو", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أفضل قعدة عندي في الويكند؟",
+      options: [
+        { label: "البيت والجوال واللعب", mediaKey: "home" },
+        { label: "عزيمة وغداء ثقيل", mediaKey: "kabsa" },
+        { label: "كوفي وسوالف", mediaKey: "coffee" },
+        { label: "طلعة بر وشاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر تطبيق أكون فيه أغلب وقتي؟",
+      options: [
+        { label: "تيك توك", mediaKey: "home" },
+        { label: "مقاطع قهوة وسوالف", mediaKey: "coffee" },
+        { label: "وصفات وأكل", mediaKey: "burger" },
+        { label: "رحلات وسفر", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "إذا كنت طفشان مرة، وش أول شيء يخطر ببالي؟",
+      options: [
+        { label: "أنام وأريح راسي", mediaKey: "home" },
+        { label: "أطلع أطلب وجبة", mediaKey: "burger" },
+        { label: "أسوي كوب شاي", mediaKey: "tea" },
+        { label: "أخطط لسفرة", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش الشيء اللي أعتبره خط أحمر وما أسمح فيه؟",
+      options: [
+        { label: "الأهل والكرامة", mediaKey: "home" },
+        { label: "تأخير الغداء", mediaKey: "kabsa" },
+        { label: "نقص القهوة", mediaKey: "coffee" },
+        { label: "إلغاء الطلعة", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "لو عزمتني على غداء دسم، وش تختار لي؟",
+      options: [
+        { label: "كبسة وطبخ بيت", mediaKey: "kabsa" },
+        { label: "برجر سريع", mediaKey: "burger" },
+        { label: "شاي وخفايف", mediaKey: "tea" },
+        { label: "قهوة وحلا", mediaKey: "coffee" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "وش أكثر شيء يروّق مزاجي في نص اليوم؟",
+      options: [
+        { label: "كوب قهوة", mediaKey: "coffee" },
+        { label: "أبها والهواء العليل", mediaKey: "abha" },
+        { label: "قعدة بيت هادئة", mediaKey: "home" },
+        { label: "شاي في البراد", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    }
+  ],
+
+  mask: [
+    {
+      text: "موقف سريع: أحد قاطعك في كلامك، وش ردة فعلك؟",
+      options: [
+        { label: "أرفع صوتي وأوضح موقفي", mediaKey: "home" },
+        { label: "أسكت وأمشيها", mediaKey: "tea" },
+        { label: "أغير الموضوع بهدوء", mediaKey: "coffee" },
+        { label: "أطلع من المكان", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: صحيت متأخر وعندك مشوار، وش أول خطوة؟",
+      options: [
+        { label: "أصحى بسرعة وأرتب أموري", mediaKey: "coffee" },
+        { label: "أرجع أنام 5 دقايق", mediaKey: "home" },
+        { label: "ألغي المشوار", mediaKey: "tea" },
+        { label: "أطلب أكل في الطريق", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: خويك سأل عن رأيه بصراحة، وش تقول؟",
+      options: [
+        { label: "أقول الصدق بدون لف ودوران", mediaKey: "coffee" },
+        { label: "أجامله عشان ما يزعل", mediaKey: "tea" },
+        { label: "أتهرب من الإجابة", mediaKey: "home" },
+        { label: "أغير السالفة للأكل", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: انقطع النت فجأة وأنت في وسط شغلك؟",
+      options: [
+        { label: "أجرب هوتسبوت الجوال فوراً", mediaKey: "home" },
+        { label: "أستغلها وأنام", mediaKey: "home" },
+        { label: "أقوم أسوي قهوة", mediaKey: "coffee" },
+        { label: "أطلع أتمشى", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: قالوا لك نطلع مول زحمة اليوم، وش تختار؟",
+      options: [
+        { label: "أقعد في البيت على جهازي", mediaKey: "home" },
+        { label: "أروح معهم مضطر", mediaKey: "burger" },
+        { label: "أقترح مكان هادي", mediaKey: "abha" },
+        { label: "أقول لهم لاحقاً", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: جاع بطنك فجأة وما في شيء جاهز؟",
+      options: [
+        { label: "آكل أي شيء متوفر قدامي", mediaKey: "burger" },
+        { label: "أطلب توصيل سريع", mediaKey: "kabsa" },
+        { label: "أشرب قهوة وأصبر", mediaKey: "coffee" },
+        { label: "أنام لين أصحى", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: أحد لمس خط أحمر بالنسبة لك؟",
+      options: [
+        { label: "أوقف عند حده فوراً", mediaKey: "home" },
+        { label: "أعطيه نظرة عتاب", mediaKey: "coffee" },
+        { label: "أنسحب بهدوء", mediaKey: "abha" },
+        { label: "أرد عليه ببرود", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: جاتك إجازة يومين فجأة؟",
+      options: [
+        { label: "أسافر أبها لو قدرت", mediaKey: "abha" },
+        { label: "أقضيها نوم وراحة", mediaKey: "home" },
+        { label: "أرتب طلعة مع الشباب", mediaKey: "burger" },
+        { label: "أروق على قهوة وروقان", mediaKey: "coffee" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: ضاع عليك وقت طويل في شيء بسيط؟",
+      options: [
+        { label: "أعصب شوي ثم أرجع أكمل", mediaKey: "coffee" },
+        { label: "أقفل الجهاز وأرتاح", mediaKey: "home" },
+        { label: "أطلب شيء يعدل المزاج", mediaKey: "burger" },
+        { label: "أضحك على الموقف", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "موقف سريع: سألوك عن أكثر شيء يصحيك بدري؟",
+      options: [
+        { label: "الالتزام أو القهوة", mediaKey: "coffee" },
+        { label: "صوت المنبه المزعج", mediaKey: "home" },
+        { label: "طلعة الصباح", mediaKey: "abha" },
+        { label: "الجوع", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    }
+  ],
+
+  squad: [
+    {
+      text: "تحدي الشلة: مين أكثر واحد فينا يعرف مزاجي بسرعة؟",
+      options: [
+        { label: "أقرب واحد يلاحظ طبعي", mediaKey: "home" },
+        { label: "اللي دايم نسولف معه", mediaKey: "coffee" },
+        { label: "اللي نطلع معه كثير", mediaKey: "burger" },
+        { label: "كل الشلة نفس الشيء", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو بنختار مكان يجمعنا كلنا، وش يكون؟",
+      options: [
+        { label: "مكان هادي ومريح للجميع", mediaKey: "home" },
+        { label: "كوفي رايق", mediaKey: "coffee" },
+        { label: "مطعم أكل", mediaKey: "burger" },
+        { label: "رحلة أو سفرة", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: أكثر شيء أضحك عليه معكم؟",
+      options: [
+        { label: "قفشات ومواقف فجائية", mediaKey: "home" },
+        { label: "سوالف السهر", mediaKey: "tea" },
+        { label: "مقالب خفيفة", mediaKey: "burger" },
+        { label: "ذكريات الطلعات", mediaKey: "abha" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو تأخرت عليكم في الرد، وش السبب الغالب؟",
+      options: [
+        { label: "مشغول أو نايم أو على جهازي", mediaKey: "home" },
+        { label: "طالع مشوار", mediaKey: "abha" },
+        { label: "أشرب قهوة", mediaKey: "coffee" },
+        { label: "أتغدى أو أتعشى", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: وش أكثر شيء يميزني في الشلة؟",
+      options: [
+        { label: "الصراحة والوضوح", mediaKey: "coffee" },
+        { label: "الروقان والهدوء", mediaKey: "tea" },
+        { label: "خفة الدم", mediaKey: "burger" },
+        { label: "الوفاء للصحبة", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو سوينا تصويت على الأكل، وش أختار؟",
+      options: [
+        { label: "اللي متوفر وأنا جيعان", mediaKey: "burger" },
+        { label: "كبسة وطبخ دسم", mediaKey: "kabsa" },
+        { label: "قهوة وحلا", mediaKey: "coffee" },
+        { label: "شاي وفطاير", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: متى أكون في قمة نشاطي؟",
+      options: [
+        { label: "إذا كان مزاجي رايق", mediaKey: "coffee" },
+        { label: "في الطلعات والسفر", mediaKey: "abha" },
+        { label: "بعد النوم الكافي", mediaKey: "home" },
+        { label: "وقت الفعاليات", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: أكثر جملة أقولها إذا طفشت؟",
+      options: [
+        { label: "بروح أنام أبرك", mediaKey: "home" },
+        { label: "وش نسوي الحين؟", mediaKey: "coffee" },
+        { label: "نطلع نغير جو؟", mediaKey: "abha" },
+        { label: "جيعان وش نطلب؟", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: لو غبت فترة عن القروب، وش تتوقعون؟",
+      options: [
+        { label: "مأخذ بريك من الجوال", mediaKey: "home" },
+        { label: "مسافر أو مشغول", mediaKey: "abha" },
+        { label: "عندي ضغط أيام", mediaKey: "coffee" },
+        { label: "راجع بقوة قريب", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "تحدي الشلة: كم تتوقعون تجيبون في هذا التحدي؟",
+      options: [
+        { label: "الدرجة الكاملة أو قريب منها", mediaKey: "coffee" },
+        { label: "فوق النص بشوي", mediaKey: "tea" },
+        { label: "نص ونص", mediaKey: "burger" },
+        { label: "بنشوف من يبدع", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    }
+  ],
+
+  pick: [
+    {
+      text: "اختر عني: وش الخيار الأقرب لمزاجي مع القهوة؟",
+      options: [
+        { label: "كوب قهوة", mediaKey: "coffee" },
+        { label: "برجر سريع", mediaKey: "burger" },
+        { label: "كبسة غداء", mediaKey: "kabsa" },
+        { label: "شاي دافي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو بختار وجهة سفر من الصور، وش أختار؟",
+      options: [
+        { label: "أبها", mediaKey: "abha" },
+        { label: "البيت", mediaKey: "home" },
+        { label: "مطعم برجر", mediaKey: "burger" },
+        { label: "مكان شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش صورة الراحة بالنسبة لي؟",
+      options: [
+        { label: "البيت", mediaKey: "home" },
+        { label: "أبها", mediaKey: "abha" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "كبسة", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو جيعان وأبي وجبة سريعة، وش تختار لي؟",
+      options: [
+        { label: "برجر", mediaKey: "burger" },
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش المشروب الساخن البديل للقهوة عندي؟",
+      options: [
+        { label: "شاي", mediaKey: "tea" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "كبسة", mediaKey: "kabsa" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو عزومة غداء رسمية ودسمة، وش الصورة المناسبة؟",
+      options: [
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وين أفضل أقعد لو أبي هدوء بعيد عن الزحمة؟",
+      options: [
+        { label: "البيت", mediaKey: "home" },
+        { label: "أبها", mediaKey: "abha" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش الصورة اللي تمثل جو السفر والطبيعة؟",
+      options: [
+        { label: "أبها", mediaKey: "abha" },
+        { label: "البيت", mediaKey: "home" },
+        { label: "كبسة", mediaKey: "kabsa" },
+        { label: "برجر", mediaKey: "burger" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: وش أكثر صورة تكرر في يومي؟",
+      options: [
+        { label: "البيت", mediaKey: "home" },
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "برجر", mediaKey: "burger" },
+        { label: "شاي", mediaKey: "tea" }
+      ],
+      correctIndex: 0
+    },
+    {
+      text: "اختر عني: لو بختم التحدي بصورة تروّق، وش تختار؟",
+      options: [
+        { label: "قهوة", mediaKey: "coffee" },
+        { label: "أبها", mediaKey: "abha" },
+        { label: "شاي", mediaKey: "tea" },
+        { label: "البيت", mediaKey: "home" }
+      ],
+      correctIndex: 0
+    }
+  ]
+};
+
+function getQuestionsForMode(mode) {
+  const list = QUESTIONS_BY_MODE[mode] || QUESTIONS_BY_MODE.tree;
+  return JSON.parse(JSON.stringify(list));
+}
 
 const savedQuizCode = localStorage.getItem("meowquiz_active_code") || "";
 
@@ -92,7 +458,7 @@ let state = {
   creatorName: "",
   creatorCat: "classic",
   mode: "tree",
-  questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
+  questions: getQuestionsForMode("tree"),
   friendName: "",
   friendCat: "ginger",
   currentQ: 0,
@@ -127,6 +493,7 @@ function selectFriendCat(id) { state.friendCat = id; initSelectors(); }
 
 function selectMode(mode, el) {
   state.mode = mode;
+  state.questions = getQuestionsForMode(mode);
   document.querySelectorAll(".mode-card").forEach(c => c.classList.remove("selected"));
   el.classList.add("selected");
 }
@@ -149,17 +516,42 @@ function startSetup() {
   switchView("view-setup");
 }
 
+function escapeAttr(str = "") {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;");
+}
+
 function renderQuestionsEditor() {
   const container = document.getElementById("questionsEditor");
   container.innerHTML = state.questions.map((q, qIdx) => `
     <div class="q-box">
       <label>السؤال ${qIdx + 1}</label>
-      <input type="text" value="${q.text}" onchange="updateQuestionText(${qIdx}, this.value)" />
+      <input
+        type="text"
+        value="${escapeAttr(q.text)}"
+        oninput="updateQuestionText(${qIdx}, this.value)"
+        placeholder="اكتب نص السؤال..."
+      />
       <div class="q-options-edit">
         ${q.options.map((opt, oIdx) => `
-          <div class="opt-radio ${q.correctIndex === oIdx ? 'active' : ''}" onclick="setCorrectOption(${qIdx}, ${oIdx})">
-            <span>${q.correctIndex === oIdx ? '✔' : '○'}</span>
-            <span>${opt.label}</span>
+          <div class="opt-edit-row ${q.correctIndex === oIdx ? 'active' : ''}">
+            <button
+              type="button"
+              class="opt-check-btn"
+              onclick="setCorrectOption(${qIdx}, ${oIdx})"
+              title="تحديد كإجابة صحيحة"
+            >
+              ${q.correctIndex === oIdx ? '✔' : '○'}
+            </button>
+            <input
+              type="text"
+              class="opt-text-input"
+              value="${escapeAttr(opt.label)}"
+              oninput="updateOptionLabel(${qIdx}, ${oIdx}, this.value)"
+              placeholder="الخيار ${oIdx + 1}"
+            />
           </div>
         `).join("")}
       </div>
@@ -167,8 +559,18 @@ function renderQuestionsEditor() {
   `).join("");
 }
 
-function updateQuestionText(qIdx, val) { state.questions[qIdx].text = val; }
-function setCorrectOption(qIdx, oIdx) { state.questions[qIdx].correctIndex = oIdx; renderQuestionsEditor(); }
+function updateQuestionText(qIdx, val) {
+  state.questions[qIdx].text = val;
+}
+
+function updateOptionLabel(qIdx, oIdx, val) {
+  state.questions[qIdx].options[oIdx].label = val;
+}
+
+function setCorrectOption(qIdx, oIdx) {
+  state.questions[qIdx].correctIndex = oIdx;
+  renderQuestionsEditor();
+}
 
 async function finishQuizSetup() {
   const randomCode = Math.random().toString(36).substring(2, 7).toUpperCase();
@@ -377,6 +779,8 @@ async function loadQuizFromUrlIfPresent() {
       state.mode = data.mode || "tree";
       if (Array.isArray(data.questions) && data.questions.length > 0) {
         state.questions = data.questions;
+      } else {
+        state.questions = getQuestionsForMode(state.mode);
       }
       document.getElementById("targetCreatorName").innerText = state.creatorName;
       document.getElementById("friendIntro").style.display = "block";
@@ -400,6 +804,7 @@ Object.assign(window, {
   selectCreatorCat,
   selectFriendCat,
   updateQuestionText,
+  updateOptionLabel,
   setCorrectOption,
   submitAnswer
 });
