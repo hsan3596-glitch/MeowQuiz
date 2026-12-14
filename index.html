@@ -3,207 +3,288 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MeowQuiz</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <title>إعلان رسمي | MeowQuiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08080a;
+      --surface: rgba(20, 20, 24, 0.86);
+      --surface-soft: rgba(255, 255, 255, 0.03);
+      --text: #faf7f0;
+      --muted: #a8a29e;
+      --accent: #d4af37;
+      --accent-strong: #b48a1e;
+      --accent-light: #f3d26b;
+      --accent-soft: rgba(212, 175, 55, 0.15);
+      --secondary: #7c3aed;
+      --border: rgba(212, 175, 55, 0.24);
+      --border-strong: rgba(212, 175, 55, 0.45);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(212, 175, 55, 0.15), transparent 45%),
+        radial-gradient(circle at 86% 18%, rgba(124, 58, 237, 0.14), transparent 46%),
+        radial-gradient(circle at 50% 94%, rgba(212, 175, 55, 0.09), transparent 52%),
+        radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 1px);
+      background-size: auto, auto, auto, 28px 28px;
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    .statement-wrapper {
+      width: 100%;
+      max-width: 680px;
+      animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .statement-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 34px 30px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(243, 210, 107, 0.14);
+    }
+
+    .statement-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent-light), var(--accent), transparent);
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent-light);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      box-shadow: 0 0 12px rgba(243, 210, 107, 0.9);
+    }
+
+    .brand-tag {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent-light);
+      letter-spacing: 0.3px;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 16px;
+      background: linear-gradient(95deg, #ffffff 0%, var(--accent-light) 55%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .statement-text {
+      color: var(--text);
+      font-size: 1.02rem;
+      margin-bottom: 22px;
+    }
+
+    .statement-text strong {
+      color: var(--accent-light);
+      font-weight: 700;
+    }
+
+    .link-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 24px;
+    }
+
+    .link-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .new-url-link {
+      display: inline-block;
+      direction: ltr;
+      text-align: left;
+      word-break: break-all;
+      color: var(--accent-light);
+      font-weight: 700;
+      font-size: 0.98rem;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(243, 210, 107, 0.55);
+      padding-bottom: 2px;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .new-url-link:hover {
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .cta-btn {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 15px 22px;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: #09090c;
+      background: linear-gradient(135deg, #f3d26b 0%, #d4af37 52%, #a67c1e 100%);
+      box-shadow: 0 14px 32px rgba(212, 175, 55, 0.28);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 18px 38px rgba(212, 175, 55, 0.4);
+    }
+
+    .cta-btn:active {
+      transform: scale(0.98);
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .footer-sign {
+      color: var(--accent-light);
+      font-weight: 700;
+    }
+
+    @media (max-width: 560px) {
+      .statement-card {
+        padding: 24px 18px;
+        border-radius: 22px;
+      }
+
+      h1 {
+        font-size: 1.45rem;
+      }
+
+      .statement-text {
+        font-size: 0.96rem;
+      }
+    }
+  </style>
 </head>
 <body>
-  <!-- شاشة الانترو الافتتاحية -->
-  <div id="intro-splash" class="intro-splash">
-    <div class="intro-content">
-      <div class="intro-logo">
-        <img src="assets/cats/cat-classic.png" alt="MeowQuiz Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-        <div class="intro-fallback" style="display:none;">🐾</div>
+  <main class="statement-wrapper">
+    <section class="statement-card" aria-label="إعلان رسمي من إدارة منصة MeowQuiz">
+      <div class="top-row">
+        <span class="badge">
+          <span class="badge-dot"></span>
+          إعلان رسمي
+        </span>
+        <span class="brand-tag">MeowQuiz</span>
       </div>
-      <h1 class="intro-title">MeowQuiz</h1>
-      <p class="intro-tagline">اختبر صحبة أصحابك.. وشوف مين حافظك صدق!</p>
-      <div class="intro-loader"><span></span></div>
-    </div>
-  </div>
 
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand" onclick="goHome()">
-        <span class="brand-dot"></span>
-        <span>MeowQuiz</span>
+      <h1>إعلان رسمي — إدارة منصة MeowQuiz</h1>
+
+      <p class="statement-text">
+        تعتذر إدارة <strong>MeowQuiz</strong> إليكم عن أي إزعاج ناتج عن تغيير رابط الوصول، ونفيدكم بأنه تم <strong>حل المشكلات</strong> و<strong>تحديث الواجهات</strong> واعتماد رابط جديد للمنصة.
+      </p>
+
+      <div class="link-box">
+        <span class="link-label">للانتقال المباشر إلى النسخة المحدثة، يرجى التوجه عبر الرابط التالي:</span>
+        <a
+          class="new-url-link"
+          href="https://meowquiz.github.io/MeowQuiz/"
+          rel="noopener noreferrer"
+        >https://meowquiz.github.io/MeowQuiz/</a>
       </div>
-      <button class="btn-ghost" onclick="showDashboard()">لوحة النتائج (<span id="attemptsCountBadge">0</span>)</button>
-    </div>
-  </header>
 
-  <main class="container">
-    <!-- الشاشة 1: البداية واختيار التحدي -->
-    <section id="view-home" class="view active">
-      <div class="hero-card">
-        <span class="badge">تحدي الأصدقاء التفاعلي</span>
-        <h1>كم واحد من أصحابك يعرفك صدق؟</h1>
-        <p class="subtitle">اختر شخصيتك، حدد نوع التحدي، وأرسل الرابط لشلتك وشوف ترتيبهم.</p>
+      <a
+        class="cta-btn"
+        href="https://meowquiz.github.io/MeowQuiz/"
+        rel="noopener noreferrer"
+      >الانتقال إلى المنصة المحدثة</a>
 
-        <div class="form-group">
-          <label>اسمك أو لقبك</label>
-          <input type="text" id="creatorNameInput" placeholder="اكتب اسمك هنا..." maxlength="24" />
-        </div>
-
-        <div class="form-group">
-          <label>اختر شخصيتك</label>
-          <div id="catSelector" class="cat-grid"></div>
-        </div>
-
-        <div class="form-group">
-          <label>اختر نمط التحدي</label>
-          <div class="mode-grid">
-            <div class="mode-card selected" data-mode="tree" onclick="selectMode('tree', this)">
-              <h3>شجرة القطاوة</h3>
-              <p>كل صديق يتسلق الشجرة حسب درجته في اختبارك.</p>
-            </div>
-            <div class="mode-card" data-mode="mask" onclick="selectMode('mask', this)">
-              <h3>كشف القناع</h3>
-              <p>أسئلة مواقف سريعة بمؤقت 10 ثواني لكل سؤال.</p>
-            </div>
-            <div class="mode-card" data-mode="squad" onclick="selectMode('squad', this)">
-              <h3>تحدي الشلة</h3>
-              <p>مقارنة مباشرة بين كل اللي يدخلون الرابط.</p>
-            </div>
-            <div class="mode-card" data-mode="pick" onclick="selectMode('pick', this)">
-              <h3>اختر عني</h3>
-              <p>تحدي يعتمد على الصور الحقيقية لاختياراتك.</p>
-            </div>
-          </div>
-        </div>
-
-        <button class="btn-primary full" onclick="startSetup()">ابدأ إعداد الأسئلة</button>
-      </div>
-    </section>
-
-    <!-- الشاشة 2: إعداد الأسئلة -->
-    <section id="view-setup" class="view">
-      <div class="card">
-        <div class="section-header">
-          <div>
-            <h2 id="setupTitle">جاوب عن نفسك أولاً</h2>
-            <p class="subtitle">اختر 10 أسئلة من البنك وعدّل ما تبي من نص أو خيارات أو إجابة صحيحة.</p>
-          </div>
-          <button class="btn-ghost" onclick="goHome()">رجوع</button>
-        </div>
-        <div id="questionsEditor" class="questions-list"></div>
-        <button class="btn-primary full" onclick="finishQuizSetup()">حفظ التحدي وتوليد الرابط</button>
-      </div>
-    </section>
-
-    <!-- الشاشة 3: مشاركة الرابط وتجربته -->
-    <section id="view-share" class="view">
-      <div class="card center">
-        <span class="badge success">التحدي جاهز للمشاركة</span>
-        <h2>رابط التحدي الخاص فيك</h2>
-        <p class="subtitle">انسخ الرابط وأرسله لأصحابك، وأي نتيجة بتوصلك في لوحة النتائج.</p>
-        <div class="share-box">
-          <input type="text" id="shareUrlInput" readonly value="" />
-          <button class="btn-primary" onclick="copyShareLink()">نسخ الرابط</button>
-        </div>
-        <div class="actions-row">
-          <button class="btn-secondary" onclick="startFriendPlay()">جرّب الاختبار كصديق الآن</button>
-          <button class="btn-ghost" onclick="showDashboard()">عرض لوحة النتائج</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- الشاشة 4: اللعب كصديق -->
-    <section id="view-play" class="view">
-      <div class="card">
-        <div id="friendIntro">
-          <h2>تحدي <span id="targetCreatorName">صاحبك</span></h2>
-          <p class="subtitle">اكتب اسمك واختر شخصيتك قبل تبدأ التخمين.</p>
-          <div class="form-group">
-            <label>اسمك</label>
-            <input type="text" id="friendNameInput" placeholder="اكتب اسمك..." maxlength="24" />
-          </div>
-          <div class="form-group">
-            <label>شخصيتك</label>
-            <div id="friendCatSelector" class="cat-grid"></div>
-          </div>
-          <button class="btn-primary full" onclick="beginQuestions()">ابدأ التحدي</button>
-        </div>
-
-        <div id="playArena" style="display:none;">
-          <div class="play-meta">
-            <span id="questionCounter">سؤال 1 من 10</span>
-            <span id="timerBadge" class="timer-pill" style="display:none;">10ث</span>
-          </div>
-          <h2 id="currentQuestionText" class="q-title"></h2>
-          <div id="playOptionsGrid" class="options-grid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- الشاشة 5: النتيجة وشجرة القطاوة -->
-    <section id="view-result" class="view">
-      <div class="card center">
-        <span class="badge">النتيجة النهائية</span>
-        <h2 id="resultRankTitle">حافظك صم</h2>
-        <div class="score-circle">
-          <span id="finalScoreText">10/10</span>
-        </div>
-        <p id="resultSubtext" class="subtitle"></p>
-
-        <div id="treeVisualBox" class="tree-showcase"></div>
-
-        <div class="actions-row">
-          <button class="btn-primary" onclick="showDashboard()">لوحة ترتيب الأصدقاء</button>
-          <button class="btn-secondary" onclick="goHome()">إنشاء تحدي جديد</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- الشاشة 6: لوحة متابعة النتائج لصاحب الرابط -->
-    <section id="view-dashboard" class="view">
-      <div class="card">
-        <div class="section-header">
-          <div>
-            <h2>لوحة متابعة النتائج</h2>
-            <p class="subtitle">كل شخص دخل رابطك وكم جاب في التحدي.</p>
-          </div>
-          <button class="btn-ghost" onclick="goHome()">الرئيسية</button>
-        </div>
-        <div id="leaderboardList" class="leaderboard-list"></div>
+      <div class="footer-note">
+        <span>شاكرين ومقدرين تفهمكم واستمراركم معنا.</span>
+        <span class="footer-sign">إدارة منصة MeowQuiz</span>
       </div>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <h4>من نحن</h4>
-          <p class="footer-about">
-            منصة <strong>MeowQuiz</strong> للتحديات التفاعلية بين الأصدقاء؛ تخليك تختار شخصيتك، تعدّل أسئلتك وتحدي شلتك في 4 أنماط مختلفة وتشوف ترتيبهم والنتائج مباشرة.
-          </p>
-        </div>
-
-        <div class="footer-col footer-meta">
-          <div class="footer-credit-row">
-            <span>By Anonymous</span>
-            <a
-              href="https://discord.com/users/714571252584677397"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="discord-icon-btn"
-              title="حساب الدسكورد (._3sr)"
-              aria-label="حساب الدسكورد"
-            >
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-              </svg>
-            </a>
-          </div>
-          <p class="footer-copy">MeowQuiz © جميع الحقوق محفوظة</p>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <script src="media-config.js"></script>
-  <script type="module" src="app.js"></script>
 </body>
 </html>
